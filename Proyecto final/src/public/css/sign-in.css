@@ -1,0 +1,46 @@
+      :root{
+        --rojo:#e63946; --naranja:#f4a261; --amarillo:#ffd166;
+        --turquesa:#2a9d8f; --azul:#264653; --crema:#fff8ee;
+      }
+      body{
+        font-family:'Nunito',sans-serif;
+        min-height:100vh;
+        background:
+          radial-gradient(circle at 10% 20%, rgba(255,209,102,.55) 0 120px, transparent 121px),
+          radial-gradient(circle at 90% 80%, rgba(42,157,143,.45) 0 160px, transparent 161px),
+          radial-gradient(circle at 85% 15%, rgba(230,57,70,.35) 0 90px, transparent 91px),
+          linear-gradient(135deg, var(--crema), #ffe8d1);
+      }
+      .login-card{
+        max-width:900px; border:none; border-radius:24px; overflow:hidden;
+        box-shadow:0 20px 50px rgba(38,70,83,.25);
+      }
+      .panel-info{
+        background:linear-gradient(160deg, var(--rojo), var(--naranja));
+        color:#fff; padding:2.5rem 2rem; position:relative;
+      }
+      .panel-info h2{font-family:'Fredoka',sans-serif; font-weight:700; font-size:2.2rem; line-height:1.1}
+      .servicio{
+        display:flex; align-items:center; gap:.85rem;
+        background:rgba(255,255,255,.18); border-radius:14px;
+        padding:.75rem 1rem; margin-bottom:.75rem; backdrop-filter:blur(4px);
+      }
+      .servicio i{font-size:1.6rem; background:#fff; color:var(--rojo);
+        width:46px; height:46px; border-radius:50%; display:grid; place-items:center; flex-shrink:0}
+      .servicio strong{display:block; font-family:'Fredoka',sans-serif}
+      .servicio small{opacity:.9}
+      .panel-form{background:#fff; padding:2.5rem 2rem}
+      .logo{
+        width:72px;height:72px;border-radius:50%;margin:0 auto 1rem;
+        background:linear-gradient(135deg,var(--amarillo),var(--naranja));
+        display:grid;place-items:center;font-size:2rem;color:var(--azul);
+        box-shadow:0 6px 16px rgba(244,162,97,.5);
+      }
+      .panel-form h1{font-family:'Fredoka',sans-serif;color:var(--azul)}
+      .form-control:focus{border-color:var(--turquesa); box-shadow:0 0 0 .25rem rgba(42,157,143,.2)}
+      .btn-fiesta{
+        background:var(--turquesa); color:#fff; border:none; border-radius:12px;
+        font-weight:700; letter-spacing:.5px; transition:transform .15s, background .15s;
+      }
+      .btn-fiesta:hover{background:var(--azul); color:#fff; transform:translateY(-2px)}
+      .confeti{position:absolute; font-size:1.4rem; opacity:.5}

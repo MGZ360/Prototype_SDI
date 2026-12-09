@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- Vista de renta de salones: disponibilidad, calendario, paquete y cotizacion. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Renta de Salones | Punto de Venta</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/css/renta-salones.css">
+  <link rel="stylesheet" href="/css/renta-salones-finance.css">
+  <link rel="stylesheet" href="/css/rental-terms.css">
+  <style>.content-grid.rooms-only{grid-template-columns:minmax(0,1fr)}</style>
+</head>
+<body data-profile-base="<%= profileBase %>">
+  <div class="app">
+    <nav class="navbar navbar-dark bg-dark rental-navbar">
+      <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">Punto de Venta</span>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-white cashier-label">Cajero: <%= user.name %></span>
+          <a href="<%= profileBase %>/cajero" class="btn btn-outline-light btn-sm">Volver atrás</a>
+          <a href="<%= profileBase %>/logout" class="btn btn-outline-light btn-sm">Cerrar sesión</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <section class="main-column">
+        <!-- Filtros de fecha completa y aforo usados por la API de disponibilidad. -->
+        <div class="filters">
+          <div class="filter-title"><i class="fa-solid fa-sliders text-blue"></i> Consulta de disponibilidad</div>
+          <div class="filter-grid">
+            <div class="field"><label><i class="fa-regular fa-calendar"></i> Fecha del evento (día completo)</label><input id="filterDate" type="date"></div>
+            <div class="field"><label>Capacidad / aforo</label><div class="capacity"><button class="active" data-capacity="all">Todos</button><button data-capacity="chico">Chico</button><button data-capacity="mediano">Mediano</button><button data-capacity="grande">Grande</button></div></div>
+            <button id="consultBtn" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> Consultar Disponibilidad</button>
+          </div>
+        </div>
+
+        <div class="content-grid rooms-only">
+          <section class="rooms-card">
+            <!-- Contenedor dinamico donde renta-salones.js dibuja las tarjetas. -->
+            <div class="rooms-head"><h2>Salones disponibles</h2><span>4 opciones encontradas</span></div>
+            <div class="rooms" id="rooms"></div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="summary-column">
+        <!-- Resumen de seleccion, datos del cliente, modalidad y costos. -->
+        <div class="summary-head"><h2><i class="fa-solid fa-file-invoice-dollar"></i> Resumen de cotización</h2><small>MXN</small></div>
+        <div class="empty-summary" id="emptySummary"><div><div class="empty-icon"><i class="fa-solid fa-calendar-plus"></i></div><strong>Selecciona un salón</strong><p>Configura la renta para ver el total.</p></div></div>
+        <div class="summary-body" id="summaryBody">
+          <div class="selected-room"><img id="selectedImage" src="" alt=""><div><h3 id="selectedName"></h3><p id="selectedCapacity"></p></div></div>
+
+          <div class="form-group"><label>Responsable del evento (debe estar presente en entrega y recepción)</label>
+            <div class="field-row">
+              <input id="clientName" type="text" maxlength="120" placeholder="Nombre completo del responsable" required>
+              <input id="clientPhone" type="tel" maxlength="30" placeholder="Teléfono del responsable" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="eventAudience">Tipo de evento</label>
+            <select id="eventAudience" class="form-select" required>
+              <option value="" selected disabled>Selecciona el tipo de evento</option>
+              <option value="mixed">Evento normal (mixto: niños y adultos)</option>
+              <option value="children">Evento infantil (solo niños)</option>
+              <option value="adults">Evento adultos (solo adultos)</option>
+            </select>
+          </div>
+          <div class="form-group" id="childSupervisorField" hidden>
+            <label for="childSupervisorName">Responsable de vigilar a los niños</label>
+            <input id="childSupervisorName" type="text" maxlength="120" placeholder="Nombre completo del responsable">
+          </div>
+          <div class="form-group"><label>Modalidad / Paquete</label>
+            <label class="package active"><input type="radio" name="package" value="space" checked><div><strong>Solo Espacio</strong><p>Espacio y mobiliario básico.</p></div></label>
+            <label class="package"><input type="radio" name="package" value="complete"><div><strong>Paquete Completo con Alimentos</strong><p>Espacio, mobiliario y alimentos.</p></div></label>
+          </div>
+          <div class="form-group">
+            <label for="inflatableModel">Brincolín (opcional)</label>
+            <select id="inflatableModel" class="form-select"><option value="">Sin brincolín</option></select>
+            <div class="field-row mt-2">
+              <input id="inflatableQuantity" type="number" min="1" value="1" aria-label="Cantidad de brincolines" disabled>
+              <span id="inflatableAvailability" class="small text-secondary align-self-center"></span>
+            </div>
+            <div id="inflatableRequirements" class="small text-secondary mt-2" aria-live="polite"></div>
+          </div>
+          <div class="form-group"><label>Selecciona alimentos</label><div class="food-list" id="foodList"></div></div>
+
+          <div class="breakdown">
+            <div class="breakdown-row"><span>Costo base del salón</span><span id="baseCost">$0</span></div>
+            <div class="breakdown-row"><span>Brincolín</span><span id="bouncyCost">No seleccionado</span></div>
+            <div class="breakdown-row"><span>Alimentos seleccionados</span><span id="foodCost">$0</span></div>
+            <div class="breakdown-row total-row"><span>Total del evento</span><span id="totalCost">$0</span></div>
+          </div>
+          <div class="form-group payment-entry">
+            <label for="initialPaymentAmount">Pago inicial (anticipo mínimo 50%)</label>
+            <div class="field-row">
+              <input id="initialPaymentAmount" type="number" min="0.01" step="0.01" required aria-label="Importe del pago inicial">
+              <select id="paymentMethod" class="form-select" required aria-label="Método de pago del anticipo">
+                <option value="efectivo">Efectivo</option>
+                <option value="tarjeta">Tarjeta</option>
+                <option value="transferencia">Transferencia</option>
+              </select>
+            </div>
+            <div id="liquidationAlert" class="small mt-2" role="status" aria-live="polite"></div>
+          </div>
+          <div class="anticipo"><span>Anticipo mínimo (50%)</span><strong id="advanceCost">$0</strong></div>
+          <div class="breakdown-row"><span>Total restante</span><span id="remainingCost">$0</span></div>
+          <div class="breakdown-row"><span>Depósito de garantía (independiente)</span><span id="guaranteeAmount">Configurando…</span></div>
+          <button class="confirm-btn" id="confirmBtn" disabled><i class="fa-solid fa-check"></i> Confirmar Apartado y Generar Ticket de Reserva</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <dialog id="rentalTermsDialog" class="rental-terms-dialog" aria-labelledby="rentalTermsTitle" aria-describedby="rentalTermsContent">
+    <div class="rental-terms-header">
+      <h2 id="rentalTermsTitle">Contrato y políticas de renta</h2>
+    </div>
+    <div id="rentalTermsContent" class="rental-terms-content"></div>
+    <div class="rental-terms-actions">
+      <button id="cancelTermsButton" class="terms-cancel-btn" type="button">Cancelar</button>
+      <button id="acceptTermsButton" class="terms-confirm-btn" type="button">Confirmar</button>
+    </div>
+  </dialog>
+  <script src="/js/renta-salones.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recepción de comandas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/orders.css">
+  <link rel="stylesheet" href="/css/order-history.css">
+</head>
+<body class="orders-page" data-profile-base="<%= profileBase %>">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">Recepción · Entrega a mesas</span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white">Expeditor: <%= user.name %></span>
+        <a href="<%= profileBase %>/logout" class="btn btn-outline-light btn-sm">Cerrar sesion</a>
+      </div>
+    </div>
+  </nav>
+  <main class="orders-section" data-order-board data-role="expeditor">
+    <div class="service-notice" data-service-notice role="status" aria-live="polite" hidden></div>
+    <header class="orders-heading">
+      <div><small>SOLO COMANDAS LISTAS</small><h1>Por entregar</h1></div>
+      <p>Solo puedes cambiar “Listo para entregar” a “Entregado”.</p>
+    </header>
+    <div class="order-cards" aria-live="polite"><p class="orders-loading">Cargando comandas...</p></div>
+    <section class="order-history" aria-labelledby="orderHistoryTitle">
+      <header class="orders-heading">
+        <div><small>COMANDAS COMPLETADAS</small><h2 id="orderHistoryTitle">Historial de comandas</h2></div>
+      </header>
+      <div class="order-history-cards" data-order-history aria-live="polite"><p class="orders-loading">Cargando historial...</p></div>
+      <button class="history-more" type="button" data-history-more hidden>Mostrar más</button>
+    </section>
+  </main>
+  <script src="/js/order-board.js"></script>
+</body>
+</html>

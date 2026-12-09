@@ -1,0 +1,53 @@
+.payment-confirmation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, .65);
+}
+
+.payment-confirmation-backdrop[hidden] {
+  display: none;
+}
+
+.payment-confirmation {
+  width: min(420px, 100%);
+  padding: 24px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, .25);
+}
+
+.payment-confirmation h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+.payment-confirmation p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.payment-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.payment-confirmation-actions button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 20px;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.payment-confirmation-actions button:hover {
+  background: #b91c1c;
+}

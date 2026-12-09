@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sección de Limpieza</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/seccion-limpieza.css">
+</head>
+<body data-profile-base="<%= profileBase %>">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">Sección de Limpieza</span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white"><%= user.name %></span>
+        <a href="<%= profileBase %>/logout" class="btn btn-outline-light btn-sm">Cerrar sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Mantenimientos pendientes</h1>
+        <p class="text-secondary mb-0">Recoge los brincolines de rentas vencidas, registra la limpieza y al finalizar volverán al inventario.</p>
+      </div>
+      <div class="d-flex align-items-end gap-2">
+        <div>
+          <label for="taskFilter" class="form-label mb-1">Mostrar</label>
+          <select id="taskFilter" class="form-select">
+            <option value="todos">Todos</option>
+            <option value="salones">Salones</option>
+            <option value="brincolines">Brincolines</option>
+            <option value="combinados">Salón + Brincolín</option>
+          </select>
+        </div>
+        <button id="refreshTasks" class="btn btn-outline-primary" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <div id="taskCount" class="small text-secondary mb-3" role="status" aria-live="polite"></div>
+    <section id="taskList" class="task-list" aria-live="polite"></section>
+  </main>
+
+  <div id="toast" class="toast-message" role="status" aria-live="polite"></div>
+  <script src="/js/seccion-limpieza.js?v=2"></script>
+</body>
+</html>

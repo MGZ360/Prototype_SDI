@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de ventas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light" data-profile-base="<%= profileBase %>">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">Historial de ventas</span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white"><%= user.name %></span>
+        <a href="<%= profileBase %>/admin" class="btn btn-outline-light btn-sm">Panel</a>
+        <a href="<%= profileBase %>/logout" class="btn btn-outline-light btn-sm">Cerrar sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-4">
+    <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Ventas y rentas finalizadas</h1>
+        <p class="text-secondary mb-0">Consulta el importe, el cliente, el empleado y las incidencias registradas.</p>
+      </div>
+      <div class="d-flex flex-wrap align-items-end gap-2">
+        <div>
+          <label for="salesType" class="form-label mb-1">Filtrar por tipo</label>
+          <select id="salesType" class="form-select">
+            <option value="todos">Todas las ventas</option>
+            <option value="restaurante">Restaurante</option>
+            <option value="salones">Renta de salones</option>
+            <option value="brincolines">Renta de brincolines</option>
+          </select>
+        </div>
+        <button id="refreshSales" class="btn btn-outline-primary" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <div id="salesSummary" class="small text-secondary mb-2" role="status" aria-live="polite">Cargando ventas…</div>
+    <div id="salesError" class="alert alert-danger d-none" role="alert"></div>
+    <section class="card shadow-sm">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Folio</th>
+                <th scope="col">Venta / renta</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Empleado</th>
+                <th scope="col">Total</th>
+                <th scope="col">Incidentes</th>
+              </tr>
+            </thead>
+            <tbody id="salesRows">
+              <tr><td colspan="8" class="text-center text-secondary">Cargando historial…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/ventas.js"></script>
+</body>
+</html>

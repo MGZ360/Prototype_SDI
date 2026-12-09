@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<!-- Vista administrativa de usuarios, registro y cambio de contrasenas. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light" data-profile-base="<%= profileBase %>">
+  <!-- Identidad del administrador y acceso global de cierre de sesion. -->
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">Sistema de Informacion</span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white">Hola, <%= user.name %></span>
+        <a href="<%= profileBase %>/logout" class="btn btn-outline-light btn-sm">Cerrar sesion</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <!-- Alertas posteriores a registro o modificacion de contrasena. -->
+    <% if (registered) { %>
+      <div class="alert alert-success" role="alert">El usuario fue registrado correctamente.</div>
+    <% } %>
+    <% if (passwordUpdated) { %>
+      <div class="alert alert-success" role="alert">La contraseña fue actualizada correctamente.</div>
+    <% } %>
+    <% if (passwordError === 'invalid') { %>
+      <div class="alert alert-danger" role="alert">La contraseña debe tener al menos 6 caracteres.</div>
+    <% } else if (passwordError === 'notfound') { %>
+      <div class="alert alert-danger" role="alert">No se encontro el usuario cuya contraseña se desea cambiar.</div>
+    <% } %>
+    <section aria-labelledby="users-heading">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0" id="users-heading">Usuarios registrados</h1>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-body-secondary"><%= users.length %> usuarios</span>
+          <a href="<%= profileBase %>/register" class="btn btn-primary">Registrar usuario</a>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <!-- Tabla dinamica: cada fila representa la cuenta de un usuario. -->
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Correo electrónico</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Cambiar contraseña</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(user => { %>
+              <tr>
+                <td><%= user.id %></td>
+                <td><%= user.name %></td>
+                <td><%= user.email %></td>
+                <td><%= user.role %></td>
+                <td>
+                  <form action="<%= profileBase %>/admin/users/<%= user.id %>/password" method="post" class="d-flex gap-2">
+                    <input
+                      type="password"
+                      name="password"
+                      class="form-control form-control-sm"
+                      minlength="6"
+                      required
+                      autocomplete="new-password"
+                      aria-label="Nueva contraseña para <%= user.name %>"
+                    >
+                    <button type="submit" class="btn btn-outline-primary btn-sm text-nowrap">Actualizar</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (users.length === 0) { %>
+              <tr>
+                <td colspan="5" class="text-center text-body-secondary">No hay usuarios registrados.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-5" aria-labelledby="catalog-heading">
+      <div class="mb-3">
+        <a href="<%= profileBase %>/admin/salones" class="btn btn-outline-primary">Administrar inventario de salones</a>
+        <a href="<%= profileBase %>/brincolines" class="btn btn-outline-primary">Catálogo e inventario de brincolines</a>
+        <a href="<%= profileBase %>/admin/reservas" class="btn btn-outline-primary ms-2">Administrar reservas, pagos y garantías</a>
+        <a href="<%= profileBase %>/admin/ventas" class="btn btn-outline-primary">Historial de ventas</a>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0" id="catalog-heading">Catálogo de ventas</h1>
+        <span class="text-body-secondary"><%= catalog.products.length %> productos</span>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <form id="productCatalogForm" class="border rounded p-3 bg-white">
+            <input type="hidden" id="catalogProductId">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label" for="catalogProductName">Nombre *</label>
+                <input id="catalogProductName" class="form-control" maxlength="120" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="catalogProductCategory">Categoría *</label>
+                <select id="catalogProductCategory" class="form-select" required>
+                  <option value="">Selecciona</option>
+                  <% catalog.categories.filter(category => category.active).forEach(category => { %>
+                    <option value="<%= category.id %>"><%= category.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="catalogProductPrice">Precio *</label>
+                <input id="catalogProductPrice" type="number" min="0" step="0.01" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="catalogProductDescription">Descripción *</label>
+                <textarea id="catalogProductDescription" class="form-control" maxlength="255" rows="2" required></textarea>
+              </div>
+              <div class="col-md-8">
+                <button
+                  type="button"
+                  id="toggleRecipeIngredients"
+                  class="btn btn-outline-secondary w-100 text-start mb-2"
+                  aria-expanded="false"
+                  aria-controls="recipeIngredientsPanel"
+                >Ingredientes de la receta</button>
+                <div id="recipeIngredientsPanel" hidden>
+                  <div id="recipeIngredients" class="border rounded p-2" style="max-height:240px;overflow:auto">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col">Ingrediente</th>
+                          <th scope="col" class="text-center">Fijo</th>
+                          <th scope="col" class="text-center">Movible</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                  <% catalog.ingredients.filter(ingredient => ingredient.active).forEach(ingredient => { %>
+                        <tr>
+                          <th scope="row">
+                            <label class="form-check mb-0">
+                              <input class="form-check-input" type="checkbox" data-recipe-selected data-ingredient-id="<%= ingredient.id %>" aria-label="Incluir <%= ingredient.name %> en la receta">
+                              <span class="form-check-label"><%= ingredient.name %></span>
+                            </label>
+                          </th>
+                          <td class="text-center">
+                            <label class="form-check d-inline-block mb-0" aria-label="Marcar <%= ingredient.name %> como fijo">
+                              <input class="form-check-input" type="checkbox" data-recipe-type="fixed" data-ingredient-id="<%= ingredient.id %>" aria-label="Fijo">
+                            </label>
+                          </td>
+                          <td class="text-center">
+                            <label class="form-check d-inline-block mb-0" aria-label="Marcar <%= ingredient.name %> como movible">
+                              <input class="form-check-input" type="checkbox" data-recipe-type="movable" data-ingredient-id="<%= ingredient.id %>" aria-label="Movible">
+                            </label>
+                          </td>
+                        </tr>
+                  <% }) %>
+                  <% if (!catalog.ingredients.some(ingredient => ingredient.active)) { %>
+                        <tr><td colspan="3" class="text-center text-body-secondary">No hay ingredientes activos registrados.</td></tr>
+                  <% } %>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Extras / modificadores</label>
+                <div id="catalogModifiers" class="border rounded p-2" style="max-height:180px;overflow:auto">
+                  <% catalog.modifiers.filter(modifier => modifier.active).forEach(modifier => { %>
+                    <label class="d-block"><input type="checkbox" value="<%= modifier.id %>" data-modifier> <%= modifier.name %> (+$<%= Number(modifier.price).toFixed(2) %>)</label>
+                  <% }) %>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  <input id="catalogRequiresPreparation" class="form-check-input" type="checkbox" checked>
+                  <label class="form-check-label" for="catalogRequiresPreparation">Requiere preparación</label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  <input id="catalogActive" class="form-check-input" type="checkbox" checked>
+                  <label class="form-check-label" for="catalogActive">Producto activo</label>
+                </div>
+              </div>
+              <div class="col-md-4 text-end">
+                <button type="button" id="resetCatalogProduct" class="btn btn-outline-secondary">Limpiar</button>
+                <button type="submit" class="btn btn-primary">Guardar producto</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="col-lg-4">
+          <div class="border rounded p-3 bg-white mb-3">
+            <h2 class="h6">Nueva categoría</h2>
+            <form id="categoryForm" class="d-flex gap-2">
+              <input id="categoryName" class="form-control" maxlength="50" required placeholder="Ej. Postres">
+              <button class="btn btn-outline-primary" type="submit">Agregar</button>
+            </form>
+          </div>
+          <div class="border rounded p-3 bg-white mb-3">
+            <h2 class="h6">Nuevo ingrediente</h2>
+            <form id="ingredientForm" class="d-flex gap-2">
+              <input id="ingredientName" class="form-control" maxlength="120" required placeholder="Ej. Aguacate">
+              <input id="ingredientStock" type="number" min="0" step="1" class="form-control" required value="0" aria-label="Existencia inicial">
+              <input id="ingredientUnit" class="form-control" maxlength="20" required value="pieza" aria-label="Unidad">
+              <input id="ingredientMinimum" type="number" min="0" step="1" class="form-control" required value="0" aria-label="Stock mínimo">
+              <button class="btn btn-outline-primary text-nowrap" type="submit">Agregar</button>
+            </form>
+          </div>
+          <div class="border rounded p-3 bg-white">
+            <h2 class="h6">Nuevo modificador</h2>
+            <form id="modifierForm">
+              <input id="modifierName" class="form-control mb-2" maxlength="120" required placeholder="Nombre">
+              <div class="d-flex gap-2">
+                <input id="modifierPrice" type="number" min="0" step="0.01" class="form-control" required placeholder="Precio">
+                <button class="btn btn-outline-primary" type="submit">Agregar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark"><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="catalogProductTable">
+            <% catalog.products.forEach(product => { %>
+              <tr>
+                <td><%= product.name %></td>
+                <td><%= product.category %></td>
+                <td>$<%= Number(product.price).toFixed(2) %></td>
+                <td><%= product.active ? 'Activo' : 'Inactivo' %></td>
+                <td><button type="button" class="btn btn-outline-primary btn-sm" data-edit-product="<%= product.id %>">Editar</button></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <script id="catalogData" type="application/json"><%- JSON.stringify(catalog).replace(/</g, '\\u003c') %></script>
+    </section>
+
+    <section class="mt-5" aria-labelledby="inventory-heading">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0" id="inventory-heading">Inventario de ingredientes</h1>
+        <span class="text-body-secondary"><%= catalog.ingredients.length %> ingredientes</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">Ingrediente</th>
+              <th scope="col">Cantidad en existencia</th>
+              <th scope="col">Unidad</th>
+              <th scope="col">Stock mínimo</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% catalog.ingredients.forEach(ingredient => {
+              const stock = Number(ingredient.stock_quantity || 0)
+              const minimum = Number(ingredient.minimum_stock || 0)
+              const lowStock = stock <= minimum
+            %>
+              <tr data-inventory-row="<%= ingredient.id %>">
+                <td><strong><%= ingredient.name %></strong></td>
+                <td><input type="number" min="0" step="1" class="form-control form-control-sm" data-inventory-stock value="<%= stock %>" aria-label="Existencia de <%= ingredient.name %>"></td>
+                <td><input type="text" maxlength="20" class="form-control form-control-sm" data-inventory-unit value="<%= ingredient.unit || 'pieza' %>" aria-label="Unidad de <%= ingredient.name %>"></td>
+                <td><input type="number" min="0" step="1" class="form-control form-control-sm" data-inventory-minimum value="<%= minimum %>" aria-label="Stock mínimo de <%= ingredient.name %>"></td>
+                <td>
+                  <% if (!ingredient.active) { %>
+                    <span class="badge text-bg-secondary">Inactivo</span>
+                  <% } else if (lowStock) { %>
+                    <span class="badge text-bg-danger">Stock bajo</span>
+                  <% } else { %>
+                    <span class="badge text-bg-success">Disponible</span>
+                  <% } %>
+                </td>
+                <td><button type="button" class="btn btn-outline-primary btn-sm" data-update-inventory="<%= ingredient.id %>">Actualizar</button></td>
+              </tr>
+            <% }) %>
+            <% if (catalog.ingredients.length === 0) { %>
+              <tr><td colspan="6" class="text-center text-body-secondary">No hay ingredientes registrados.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/admin-catalog.js"></script>
+</body>
+</html>

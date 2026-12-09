@@ -1,0 +1,15 @@
+.rental-terms-dialog{border:0;border-radius:12px;padding:0;width:min(680px,calc(100vw - 2rem));max-height:85vh;box-shadow:0 24px 64px #0005;color:#1f2937}
+.rental-terms-dialog::backdrop{background:#0f172a99}
+.rental-terms-header{padding:1rem 1.25rem;border-bottom:1px solid #e1e6ed}
+.rental-terms-header h2{font-size:1.1rem;margin:0}
+.rental-terms-content{padding:1rem 1.25rem;overflow-y:auto;max-height:calc(85vh - 9rem);line-height:1.55}
+.rental-terms-content h3{font-size:1rem;margin:1rem 0 .4rem}
+.rental-terms-content p{margin:0 0 .65rem}
+.rental-terms-content ul{padding-left:1.25rem}
+.rental-terms-actions{display:flex;justify-content:flex-end;gap:.65rem;padding:1rem 1.25rem;border-top:1px solid #e1e6ed}
+.terms-cancel-btn,.terms-confirm-btn{border:0;border-radius:8px;color:#fff;padding:.65rem 1.1rem;font-weight:700;cursor:pointer}
+.terms-cancel-btn{background:#dc2626}
+.terms-cancel-btn:hover{background:#b91c1c}
+.terms-confirm-btn{background:#16a34a}
+.terms-confirm-btn:hover{background:#15803d}
+@media(max-width:575px){.rental-terms-dialog{width:calc(100vw - 1rem);max-height:90vh}.rental-terms-content{max-height:calc(90vh - 9rem)}}

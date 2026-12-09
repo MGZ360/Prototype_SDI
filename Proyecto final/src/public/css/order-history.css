@@ -1,0 +1,5 @@
+.order-history{margin-top:32px;padding-top:24px;border-top:2px solid #dbe3ee}
+.order-history-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.history-more{display:block;margin:18px auto 0;border:0;border-radius:7px;padding:10px 16px;background:#1d4ed8;color:#fff;font-weight:800}
+.history-more[hidden]{display:none}
+@media(max-width:700px){.order-history-cards{grid-template-columns:1fr}}

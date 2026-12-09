@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo y renta de brincolines</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/brincolines.css">
+  <link rel="stylesheet" href="/css/rental-terms.css">
+</head>
+<body data-profile-base="<%= profileBase %>" data-is-admin="<%= isAdmin %>">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="<%= profileBase %>/<%= user.role %>">Punto de Venta</a>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white"><%= user.name %></span>
+        <a href="<%= profileBase %>/<%= user.role %>" class="btn btn-outline-light btn-sm">Volver atrás</a>
+        <a href="<%= profileBase %>/logout" class="btn btn-outline-light btn-sm">Cerrar sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-4">
+    <header class="page-heading mb-4">
+      <div>
+        <h1 class="h3 mb-1">Catálogo de brincolines</h1>
+        <p class="text-secondary mb-0"><%= isAdmin ? 'Consulta los modelos registrados y su disponibilidad por día completo.' : 'Consulta disponibilidad por día completo y verifica los requisitos antes de apartar.' %></p>
+      </div>
+    </header>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="availability-heading">
+      <div class="card-body">
+        <h2 class="h5" id="availability-heading">Fecha de renta</h2>
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-5 col-lg-3">
+            <label for="rentalDate" class="form-label">Día completo</label>
+            <input id="rentalDate" class="form-control" type="date" required>
+          </div>
+          <div class="col-sm-auto">
+            <button id="refreshCatalog" class="btn btn-primary" type="button">Consultar disponibilidad</button>
+          </div>
+          <div class="col">
+            <span class="text-secondary" id="availabilityNote" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4 align-items-start">
+      <section class="col-xl-8" aria-labelledby="models-heading">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h4 mb-0" id="models-heading">Modelos registrados</h2>
+          <span id="modelCount" class="text-secondary"></span>
+        </div>
+        <div id="catalog" class="catalog-grid" aria-live="polite"></div>
+      </section>
+
+      <aside class="col-xl-4">
+        <% if (!isAdmin) { %>
+        <section class="card shadow-sm booking-panel" aria-labelledby="booking-heading">
+          <div class="card-body">
+            <h2 class="h5" id="booking-heading">Cotización y apartado</h2>
+            <p id="noSelection" class="text-secondary">Selecciona un modelo para consultar sus requisitos.</p>
+            <div id="selectedModelPanel" hidden>
+              <h3 id="selectedModelName" class="h6"></h3>
+              <div id="selectedRequirements" class="requirements"></div>
+              <hr>
+              <div class="row g-2">
+                <div class="col-7">
+                  <label for="customerName" class="form-label">Responsable del evento</label>
+                  <input id="customerName" class="form-control" maxlength="120" autocomplete="name" required>
+                </div>
+                <div class="col-5">
+                  <label for="customerPhone" class="form-label">Teléfono</label>
+                  <input id="customerPhone" class="form-control" maxlength="30" autocomplete="tel" required>
+                </div>
+                <div class="col-5">
+                  <label for="quantity" class="form-label">Unidades</label>
+                  <input id="quantity" class="form-control" type="number" min="1" max="50" value="1">
+                </div>
+                <div class="col-7 d-flex align-items-end justify-content-end">
+                  <strong id="quoteTotal" class="quote-total"></strong>
+                </div>
+                <div class="col-12">
+                  <p id="paymentRule" class="small text-secondary mb-2">Anticipo inicial mínimo: 50%; la liquidación vence siete días antes del evento.</p>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label for="initialPaymentAmount" class="form-label">Pago inicial (MXN)</label>
+                      <input id="initialPaymentAmount" class="form-control" type="number" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="col-6">
+                      <label for="paymentMethod" class="form-label">Método de pago</label>
+                      <select id="paymentMethod" class="form-select" required>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="tarjeta">Tarjeta</option>
+                        <option value="transferencia">Transferencia</option>
+                      </select>
+                    </div>
+                    <div class="col-12 small">
+                      <div>Anticipo mínimo: <strong id="advanceRequired"></strong></div>
+                      <div>Saldo después del pago inicial: <strong id="balanceAfterPayment"></strong></div>
+                      <div>Depósito de garantía requerido: <strong id="guaranteeAmount"></strong></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button id="reserveButton" class="btn btn-success w-100 mt-3" type="button">Confirmar apartado</button>
+              <small class="form-text d-block mt-2">El servidor vuelve a validar el inventario antes de guardar.</small>
+            </div>
+          </div>
+        </section>
+        <% } %>
+
+        <section class="card shadow-sm <%= isAdmin ? '' : 'mt-4' %>" aria-labelledby="reservations-heading">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <h2 class="h5 mb-0" id="reservations-heading">Apartados recientes</h2>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="refresh-reservations">Actualizar</button>
+            </div>
+            <div id="reservations" class="reservation-list"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <% if (isAdmin) { %>
+      <section class="admin-section mt-5" aria-labelledby="inventory-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 class="h4 mb-1" id="inventory-heading">Administración de inventario</h2>
+            <p class="text-secondary mb-0">Incluye tres modelos de muestra; edita las fichas y sustituye los códigos por los datos reales del inventario.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-xl-8">
+            <form id="modelForm" class="card shadow-sm">
+              <div class="card-body">
+                <input id="modelId" type="hidden">
+                <h3 class="h5" id="modelFormHeading">Registrar modelo</h3>
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label" for="modelName">Nombre *</label><input id="modelName" class="form-control" maxlength="120" required></div>
+                  <div class="col-md-6"><label class="form-label" for="dailyPrice">Precio por día (MXN) *</label><input id="dailyPrice" class="form-control" type="number" min="0" max="1000000" step="0.01" required></div>
+                  <div class="col-12"><label class="form-label" for="modelDescription">Descripción y especificaciones *</label><textarea id="modelDescription" class="form-control" maxlength="2000" rows="2" required></textarea></div>
+                  <div class="col-md-4"><label class="form-label" for="widthM">Ancho (m) *</label><input id="widthM" class="form-control" type="number" min="0.01" step="0.01" required></div>
+                  <div class="col-md-4"><label class="form-label" for="lengthM">Largo (m) *</label><input id="lengthM" class="form-control" type="number" min="0.01" step="0.01" required></div>
+                  <div class="col-md-4"><label class="form-label" for="heightM">Alto (m) *</label><input id="heightM" class="form-control" type="number" min="0.01" step="0.01" required></div>
+                  <div class="col-md-6"><label class="form-label" for="requiredSpaceWidthM">Ancho mínimo del espacio (m) *</label><input id="requiredSpaceWidthM" class="form-control" type="number" min="0.01" step="0.01" required></div>
+                  <div class="col-md-6"><label class="form-label" for="requiredSpaceLengthM">Largo mínimo del espacio (m) *</label><input id="requiredSpaceLengthM" class="form-control" type="number" min="0.01" step="0.01" required></div>
+                  <div class="col-md-6"><label class="form-label" for="motorCount">Cantidad de motores *</label><input id="motorCount" class="form-control" type="number" min="1" step="1" required></div>
+                  <div class="col-md-6"><label class="form-label" for="connectionsPerMotor">Conexiones por motor *</label><input id="connectionsPerMotor" class="form-control" type="number" min="1" step="1" required></div>
+                  <div class="col-12"><label class="form-label" for="terrainRequirements">Requisitos del terreno *</label><textarea id="terrainRequirements" class="form-control" maxlength="2000" rows="2" placeholder="Incluye que la superficie debe estar libre de piedras grandes y obstáculos." required></textarea></div>
+                  <div class="col-12"><label class="form-label" for="additionalRequirements">Otros requisitos técnicos</label><textarea id="additionalRequirements" class="form-control" maxlength="2000" rows="2"></textarea></div>
+                  <div class="col-12"><label class="form-label" for="imageUrls">Fotografías (una URL http(s) o ruta local por línea)</label><textarea id="imageUrls" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                  <button class="btn btn-primary" type="submit">Guardar modelo</button>
+                  <button id="resetModelForm" class="btn btn-outline-secondary" type="button">Limpiar</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="card shadow-sm mt-4">
+              <div class="card-body">
+                <h3 class="h5">Modelos y unidades registradas</h3>
+                <div id="inventoryModels" class="inventory-models"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-4">
+            <form id="cancellationForm" class="card shadow-sm">
+              <div class="card-body">
+                <h3 class="h5">Política de cancelación</h3>
+                <label for="cancellationHours" class="form-label">Anticipación mínima (horas)</label>
+                <input id="cancellationHours" class="form-control" type="number" min="0" max="8760" step="1" required>
+                <button class="btn btn-outline-primary mt-3" type="submit">Guardar política</button>
+                <p class="form-text mb-0 mt-2">El administrador puede autorizar excepciones registrando el motivo. Valor inicial: 24 horas.</p>
+              </div>
+            </form>
+
+            <div class="card shadow-sm mt-4">
+              <div class="card-body">
+                <h3 class="h5">Equipos en lavado/inspección</h3>
+                <div id="inspectionUnits" class="inspection-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <div id="toast" class="toast-message" role="status" aria-live="polite"></div>
+  <% if (!isAdmin) { %>
+  <dialog id="rentalTermsDialog" class="rental-terms-dialog" aria-labelledby="rentalTermsTitle" aria-describedby="rentalTermsContent">
+    <div class="rental-terms-header">
+      <h2 id="rentalTermsTitle">Términos y condiciones de renta</h2>
+    </div>
+    <div id="rentalTermsContent" class="rental-terms-content"></div>
+    <div class="rental-terms-actions">
+      <button id="cancelTermsButton" class="terms-cancel-btn" type="button">Cancelar</button>
+      <button id="acceptTermsButton" class="terms-confirm-btn" type="button">Confirmar</button>
+    </div>
+  </dialog>
+  <% } %>
+  <script src="/js/brincolines.js?v=3"></script>
+</body>
+</html>
